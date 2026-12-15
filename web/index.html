@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>CourtPatch · 球局补位</title>
+    <style>
+      /* design.css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 42 42" width="38" height="38" aria-hidden="true">
+            <rect width="42" height="42" rx="11" fill="#204fe6" />
+            <path
+              d="M12 11H34L26 19H12ZM8 23H29L22 31H8Z"
+              fill="#d7ff58"
+              transform="skewX(-8) translate(3)"
+            /></svg
+          >CourtPatch
+        </div>
+        <span class="tagline">羽毛球双打轮转</span>
+        <button id="help">规则</button><button id="sample">恢复示例</button>
+        <button id="setup" class="dark"><strong>＋</strong> <span>录入</span>球局</button>
+      </nav>
+    </header>
+    <main>
+      <section class="banner">
+        <div>
+          <small>DOUBLES &nbsp; / &nbsp; SESSION DESK</small>
+          <h1>球局补位<span>.</span></h1>
+          <p id="summary"></p>
+        </div>
+        <svg viewBox="0 0 660 180" aria-hidden="true" class="art">
+          <defs>
+            <linearGradient id="light">
+              <stop stop-color="#a0defb" />
+              <stop offset=".5" stop-color="#f9ffff" />
+              <stop offset="1" stop-color="#c2dbfc" />
+            </linearGradient>
+            <radialGradient id="cork" cx=".35" cy=".2" r=".86">
+              <stop stop-color="#fff" />
+              <stop offset=".56" stop-color="#edfaff" />
+              <stop offset="1" stop-color="#abbbf6" />
+            </radialGradient>
+            <pattern width="8" height="8" id="dots" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r="1.3" fill="#edffff" opacity=".29" />
+            </pattern>
+            <g id="feather">
+              <path
+                d="M-7 -41L-14 -130Q-10 -161 0 -171Q12 -157 14 -132L7 -41Z"
+                stroke="#b9d7fb"
+                stroke-width="1.2"
+                fill="url(#light)"
+              />
+              <path d="M0 -166V-22" stroke="#d0e1fa" stroke-width="4" />
+              <path d="M0 -166V-22" stroke="#fbffff" stroke-width="2" />
+            </g>
+          </defs>
+          <path d="M0 180 334 0H472L150 180Z" fill="url(#dots)" />
+          <path d="M200 180 560 -20M400 200 710 31M532 180 691 90" stroke="#618bff" stroke-width="2" />
+          <path d="M215 168 465 26M365 125 684 -49M550 138 770 17" stroke="#d3ff54" stroke-width="6" />
+          <g transform="translate(346 142) rotate(58) scale(1.14)">
+            <path d="M-26 -32 -62 -149Q0 -154 62 -149L26 -32" fill="#7aadf5" />
+            <use href="#feather" transform="rotate(-21)" />
+            <use href="#feather" transform="rotate(21)" />
+            <use href="#feather" transform="rotate(-13)" />
+            <use href="#feather" transform="rotate(13)" />
+            <use href="#feather" transform="rotate(-6)" />
+            <use href="#feather" transform="rotate(6)" />
+            <use href="#feather" />
+            <path
+              d="M-34 -63 Q0 -50 34 -63M-31 -49Q0 -36 31 -49"
+              fill="none"
+              stroke="#92b1e3"
+              stroke-width="4"
+            />
+            <path
+              d="M-34 -65 Q0 -52 34 -65M-31 -51Q0 -38 31 -51"
+              fill="none"
+              stroke="#fff"
+              stroke-width="3"
+            />
+            <path d="M-26 -26 Q0 -16 26 -26V-1C26 33 -26 33 -26 -1Z" fill="url(#cork)" />
+            <path d="M-27 -26Q0 -15 27 -26V-14Q0 -3 -27 -14Z" fill="#112458" />
+            <path d="M-27 -22Q0 -11 27 -22V-18Q0 -7 -27 -18Z" fill="#d7ff58" />
+          </g>
+        </svg>
+      </section>
+      <div class="layout">
+        <aside class="panel">
+          <div class="title">
+            <h2>现场变动</h2>
+            <button id="undo" class="link">清空变动</button>
+          </div>
+          <label class="field">从哪一轮生效<select id="from"></select></label>
+          <div class="sub">可用场地 <b id="courtCount"></b></div>
+          <div id="courts"></div>
+          <div class="sub">到场球员 <b id="people"></b></div>
+          <div id="roster"></div>
+          <p id="note"></p>
+        </aside>
+        <div class="work">
+          <section class="panel" id="options">
+            <div class="title">
+              <h2>补位方案</h2>
+              <span id="lock"></span>
+            </div>
+            <div id="choices"></div>
+            <p id="trade" aria-live="polite"></p>
+          </section>
+          <section class="panel" id="display">
+            <div class="title">
+              <h2>上场名单</h2>
+              <label class="compare"><input type="checkbox" id="original" />看原表</label>
+              <button id="share" class="dark">分享名单 <span>↗</span></button>
+            </div>
+            <div id="timeline"></div>
+            <div id="stage"></div>
+            <div id="bench"></div>
+          </section>
+        </div>
+      </div>
+      <section class="panel" id="overview">
+        <div class="title">
+          <h2>全场轮转</h2>
+          <button id="download">保存方案</button><button id="load">读取方案</button
+          ><input type="file" accept=".json" id="file" hidden />
+        </div>
+        <p id="key">
+          格内数字表示场地号 &nbsp; · &nbsp; 亮色为新补位 &nbsp; · &nbsp; 横线为休息 &nbsp; · &nbsp;
+          点昵称查个人安排
+        </p>
+        <div id="matrix"></div>
+      </section>
+      <footer>只在当前浏览器内计算　·　关闭前请保存方案<span>COURTPATCH &nbsp; / &nbsp; 0.1</span></footer>
+    </main>
+    <dialog id="setupDialog">
+      <form id="form">
+        <div class="title">
+          <h2>录入球局</h2>
+          <button type="button" data-close>关闭</button>
+        </div>
+        <label
+          >球员名单 · 4 至 24 人<textarea
+            id="names"
+            rows="3"
+            required
+            placeholder="用逗号或换行分隔昵称"
+          ></textarea>
+        </label>
+        <div class="two">
+          <label>场地数<input id="nc" type="number" required min="1" max="5" /></label
+          ><label>轮数<input id="nr" type="number" required min="1" max="16" /></label>
+        </div>
+        <label class="check"><input id="manual" type="checkbox" />使用我已有的上场表</label>
+        <div id="existing" hidden>
+          <p>
+            每行一轮，依次填写每片场地的四个昵称，左队在前。用逗号或制表符分隔，不填轮次或场号。每轮场地数相同，未上场的人留在上方球员名单中。
+          </p>
+          <textarea id="rows" rows="6" aria-label="上场表"></textarea>
+        </div>
+        <p id="invalid" role="alert"></p>
+        <button class="dark">使用这份球局</button>
+      </form>
+    </dialog>
+    <dialog id="shareDialog">
+      <div class="title">
+        <h2 id="shareTitle">分享名单</h2>
+        <button data-close>关闭</button>
+      </div>
+      <div id="shareModes">
+        <button id="roundOnly">本轮</button><button id="remaining">全部剩余轮次</button
+        ><button id="diff">只看变动</button>
+      </div>
+      <textarea id="message" rows="11" aria-label="可复制的名单" readonly></textarea>
+      <div class="actions">
+        <button id="textFile">下载文本</button><button class="dark" id="copy">复制到剪贴板</button>
+      </div>
+    </dialog>
+    <dialog id="rules">
+      <div class="title">
+        <h2>怎样看方案？</h2>
+        <button data-close>关闭</button>
+      </div>
+      <p>
+        选择变动开始的轮次，点选离场球员和停用场地。之前的轮次完全锁定。新建球局可自动轮转，也可粘贴已有排表。示例中的名字均为虚构。
+      </p>
+      <p>
+        <b>场次差</b
+        >是仍在场球员整场打球次数的最大值减最小值，计入已打轮次。<b>换位数</b>只计算保留场地上名字发生改变的位置，一人换多轮会重复计数。取消场地的原位置单独列出，不计入换位。
+      </p>
+      <p>
+        每个选项都给出达到相应场次差时的最少换位，左边优先均衡，右边优先少改。上场表只在新补入的位置交换人选以减少重复搭档，不保证实力平衡、轮休连续性或搭档最优。
+      </p>
+      <p>
+        所有轮次时长视为相同。变动一次生效并持续到最后一轮。可用人数不足时优先保留编号靠前的场地。方案文件含昵称及原表，请妥善保管。
+      </p>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script>
+      /* core.js */
+    </script>
+    <script>
+      /* app.js */
+    </script>
+  </body>
+</html>
